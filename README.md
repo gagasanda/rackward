@@ -127,6 +127,30 @@ make build && sudo bash deploy/install.sh --binary ./rackward   # this host
 bash deploy/proxmox-lxc.sh --binary ./rackward                  # on a Proxmox host, with deploy/ copied there
 ```
 
+### With Docker Compose
+Docker Compose builds the web UI and binary into a small runtime image. The default setup keeps
+the database and encryption key in a named volume, runs as an unprivileged user, and binds the UI
+and optional syslog listener to localhost only.
+
+```sh
+cp docker/config.example.yaml docker/config.yaml
+cp docker/rackward.env.example rackward.env
+docker compose up -d --build
+```
+
+Open <http://127.0.0.1:8080> and create the admin account on first visit. Add sources in the app,
+or edit `docker/config.yaml` and put their secrets in `rackward.env`; restart with
+`docker compose up -d` after changing the config. The named `rackward-data` volume preserves the
+database, encryption key and other data across container upgrades. Back it up together with your
+configuration and secret environment file.
+
+The default port bindings are local to the Docker host. To use Rackward from another machine,
+change the `127.0.0.1` bindings in `compose.yaml` to a trusted LAN address, set `server.base_url`
+in `docker/config.yaml` to the address Rackward uses, and keep the login enabled; do not expose it
+directly to the internet. To receive syslog from other devices, bind the syslog ports to an address
+those devices can reach. The container needs outbound access to your sources. For Docker
+discovery, use a read-only socket proxy; do not mount the Docker socket into Rackward.
+
 ### Then
 1. Open the printed address and create your admin account (the first visitor does, so do it right away).
 2. On the **Sources** page, add each source with a read-only account. Credentials are stored

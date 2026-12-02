@@ -1,0 +1,11 @@
+server:
+  listen: ":8080"
+  base_url: "http://127.0.0.1:8080"
+  auth: password
+  session_ttl: 168h
+
+storage:
+  path: /data/rackward.db
+
+# Add sources here, or add them later in the Sources page.
+# Keep credentials in rackward.env and reference them as ${RACKWARD_...}.

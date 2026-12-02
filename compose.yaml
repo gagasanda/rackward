@@ -1,0 +1,27 @@
+services:
+  rackward:
+    build: .
+    image: rackward:local
+    container_name: rackward
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080/tcp"
+      - "127.0.0.1:5514:5514/tcp"
+      - "127.0.0.1:5514:5514/udp"
+    env_file:
+      - ./rackward.env
+    volumes:
+      - ./docker/config.yaml:/etc/rackward/config.yaml:ro
+      - rackward-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_RAW
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  rackward-data:
